@@ -4,6 +4,16 @@ All notable public changes to `julilaoshi-design` are documented here.
 
 This repository is maintained as a lightweight public workflow. Private workflows, private assets, and advanced internal experiments are intentionally not included.
 
+## v3.0.0 — 2026-09-23
+
+- Made Affinity and HTML the primary routes; retained Pencil compatibility.
+- Added self-contained, on-demand tool references and clarified limited old/new Affinity test scope.
+- Rewrote onboarding and promotional copy around actual public capabilities.
+- Explicitly excluded personal aesthetics, philosophy and private design methods.
+- Replaced the default personal-profile design with an original neutral example.
+- Added editable project save/restore, protected-object enforcement and reversible preview to the HTML editor.
+- Added public-package checks and release validation notes.
+
 ## v2.0.1
 
 Maintenance release focused on clearer first-run guidance.

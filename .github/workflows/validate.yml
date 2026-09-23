@@ -1,0 +1,12 @@
+name: Public package checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: python3 scripts/check_public.py
+      - run: node --check web/app.js && node --check web/project-format.js
+      - run: node --test tests/project-format.test.cjs

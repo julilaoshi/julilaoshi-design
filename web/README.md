@@ -1,57 +1,11 @@
-# Open Pencil Web 2.0
+# julilaoshi-design HTML editor
 
-Open Pencil Web 2.0 is the public, free, browser-first companion to the Pencil-compatible workflow.
+Open index.html directly (embedded default) or use a static server (design.json). No package installation or build step.
 
-It is intentionally small:
+Edits are kept in memory. Save JSON downloads an editable project. Open project reads saved JSON or an exported HTML's design-data block without executing its scripts. Export HTML downloads a viewing copy with embedded design data. Preview can be exited; it does not publish or save.
 
-- open `index.html` directly in a browser
-- move, resize, rotate, duplicate, delete, and align simple layers
-- edit text and common style values
-- hide the editor when reviewing the page
-- confirm `Done` to remove the editor UI
-- export a standalone HTML snapshot
+The starter is an original neutral event poster with no external assets. When updating it, regenerate default-design.js from design.json. Imported projects are validated before replacing the current one. Protected objects cannot be edited or unlocked in the inspector; ordinary locked objects can be explicitly unlocked.
 
-## Why this exists
+Use the full repository for the editor. Installing only skill/ provides instructions, not this application. See ../VALIDATION.md for tested behaviour.
 
-The original public Open Pencil workflow depends on the official Pencil app and local MCP tools. That is powerful, but it is not friendly enough for every Windows or non-technical user.
-
-The 2.0 public direction adds a lightweight HTML path:
-
-- no app installer
-- no npm package
-- no build step
-- no official Pencil redistribution
-- no private assets
-
-## How to try it
-
-Open:
-
-```text
-web/index.html
-```
-
-For the most reliable local preview, a tiny static server is also fine:
-
-```bash
-python3 -m http.server 4177
-```
-
-Then visit:
-
-```text
-http://localhost:4177/web/
-```
-
-## Data model
-
-The editor starts from:
-
-- `default-design.js` for direct `file://` browser opens
-- `design.json` for server-based previews
-
-This dual path avoids the common browser issue where local `fetch()` calls are blocked for `file://` pages.
-
-## Public boundary
-
-This is not the full internal Open Pencil system. The public 2.0 layer stays focused on a small, inspectable design-to-HTML editor. Advanced automation, richer component systems, private style packs, benchmark packs, and commercial workflow features belong outside this free public layer.
+If browser downloads are blocked, expand the visible file-contents fallback after Save or Export and save its contents with the displayed extension.

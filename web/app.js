@@ -28,10 +28,6 @@ const frontBtn = document.querySelector("#frontBtn");
 const backBtn = document.querySelector("#backBtn");
 const selectToolBtn = document.querySelector("#selectToolBtn");
 const finishBtn = document.querySelector("#finishBtn");
-const confirmOverlay = document.querySelector("#confirmOverlay");
-const confirmCheck = document.querySelector("#confirmCheck");
-const confirmFinishBtn = document.querySelector("#confirmFinishBtn");
-const cancelFinishBtn = document.querySelector("#cancelFinishBtn");
 
 let design = null;
 let selectedId = null;
@@ -41,18 +37,22 @@ let dragState = null;
 let resizeState = null;
 let isFinal = false;
 let canvasPixelWidth = 960;
+let exporting = false;
 
 const cloneData = (value) => JSON.parse(JSON.stringify(value));
 const scaleValue = () => canvasPixelWidth / design.canvas.width;
+const isProtected = (element) => (design.constraints?.protectedElements || []).includes(element.id);
+const isLocked = (element) => Boolean(element.locked) || isProtected(element);
 const current = () => design.elements.find((element) => element.id === selectedId);
 const maxLayer = () => Math.max(...design.elements.map((element) => element.layer), 0);
 
 async function boot() {
-  design = cloneData(window.DEFAULT_OPEN_PENCIL_DESIGN);
+  design = validateProject(cloneData(window.DEFAULT_OPEN_PENCIL_DESIGN));
   try {
     if (location.protocol !== "file:") {
       const response = await fetch("./design.json");
-      design = await response.json();
+      if (!response.ok) throw new Error("Default project could not load");
+      design = validateProject(await response.json());
     }
   } catch (error) {
     console.warn("Using embedded default design because design.json could not be fetched.", error);
@@ -104,10 +104,10 @@ function renderCanvas() {
       node.dataset.id = element.id;
       node.classList.add("element");
       if (element.id === selectedId) node.classList.add("is-selected");
-      if (element.locked) node.classList.add("is-locked");
+      if (isLocked(element)) node.classList.add("is-locked");
       applyGeometry(node, element);
       if (!isFinal) {
-        if (element.id === selectedId && !element.locked) addResizeHandles(node, element);
+        if (element.id === selectedId && !isLocked(element)) addResizeHandles(node, element);
         node.addEventListener("pointerdown", (event) => startDrag(event, element));
         node.addEventListener("click", (event) => {
           event.stopPropagation();
@@ -131,6 +131,12 @@ function addResizeHandles(node, element) {
 }
 
 function updateCanvasSize() {
+  if (exporting) {
+    canvasPixelWidth = design.canvas.width;
+    canvasEl.style.width = `${design.canvas.width}px`;
+    canvasEl.style.height = `${design.canvas.height}px`;
+    return;
+  }
   const deskStyle = getComputedStyle(canvasDesk);
   const horizontalPadding = parseFloat(deskStyle.paddingLeft) + parseFloat(deskStyle.paddingRight);
   const verticalPadding = parseFloat(deskStyle.paddingTop) + parseFloat(deskStyle.paddingBottom);
@@ -201,12 +207,13 @@ function createShapeNode(element) {
 function createMarkNode(element) {
   const node = document.createElement("div");
   node.className = "mark-element";
-  const fill = element.style.fill || "#2f6f4e";
-  const accent = element.style.accent || "#72b7c9";
-  const secondary = element.style.secondary || "#a33b57";
-  const paper = element.style.paper || "#fffdf7";
+  const safeColour = (value, fallback) => /^#[0-9a-f]{3,8}$/i.test(value || "") ? value : fallback;
+  const fill = safeColour(element.style.fill, "#2f6f4e");
+  const accent = safeColour(element.style.accent, "#72b7c9");
+  const secondary = safeColour(element.style.secondary, "#a33b57");
+  const paper = safeColour(element.style.paper, "#fffdf7");
   node.innerHTML = `
-    <svg viewBox="0 0 300 300" role="img" aria-label="Abstract Open Pencil mark">
+    <svg viewBox="0 0 300 300" role="img" aria-label="Abstract sample mark">
       <defs>
         <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
           <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#17211c" flood-opacity="0.22"/>
@@ -262,6 +269,10 @@ function clearSelection() {
 function syncInspector() {
   const element = current();
   const hasSelection = Boolean(element);
+  deleteBtn.disabled = !element || isLocked(element);
+  duplicateBtn.disabled = !element;
+  frontBtn.disabled = !element || isLocked(element);
+  backBtn.disabled = !element || isLocked(element);
   selectedNameEl.value = element?.id || "None";
   statusText.textContent = element ? `Selected ${element.id}` : "Pick an object.";
 
@@ -280,7 +291,7 @@ function syncInspector() {
     return;
   }
 
-  const locked = Boolean(element.locked);
+  const locked = Boolean(isLocked(element));
   textInput.disabled = !("text" in element) || locked;
   textInput.value = element.text || "";
   xInput.disabled = locked;
@@ -303,6 +314,7 @@ function syncInspector() {
   radiusInput.value = element.style?.radius || 0;
   lockInput.disabled = false;
   lockInput.checked = locked;
+  lockInput.disabled = isProtected(element);
   jsonPreview.textContent = JSON.stringify(element, null, 2);
 }
 
@@ -314,7 +326,7 @@ function normalizeColor(color) {
 function patchSelected(patch, save = true) {
   if (isFinal) return;
   const element = current();
-  if (!element || element.locked) return;
+  if (!element || isLocked(element)) return;
   patch(element);
   if (save) recordHistory();
   renderAll();
@@ -323,7 +335,7 @@ function patchSelected(patch, save = true) {
 function patchElement(id, patch, save = true) {
   if (isFinal) return;
   const element = design.elements.find((item) => item.id === id);
-  if (!element) return;
+  if (!element || isLocked(element)) return;
   patch(element);
   if (save) recordHistory();
   renderAll();
@@ -434,7 +446,7 @@ function duplicateSelected() {
 function deleteSelected() {
   if (isFinal) return;
   const element = current();
-  if (!element || element.locked) return;
+  if (!element || isLocked(element)) return;
   design.elements = design.elements.filter((item) => item.id !== selectedId);
   selectedId = null;
   recordHistory();
@@ -453,7 +465,7 @@ function startDrag(event, element) {
   if (event.target.classList.contains("resize-handle")) return;
   event.stopPropagation();
   selectElement(element.id);
-  if (element.locked) return;
+  if (isLocked(element)) return;
   dragState = {
     id: element.id,
     startX: event.clientX,
@@ -485,7 +497,7 @@ function dragEnd() {
 }
 
 function startResize(event, element, corner) {
-  if (isFinal || element.locked) return;
+  if (isFinal || isLocked(element)) return;
   event.preventDefault();
   event.stopPropagation();
   selectElement(element.id);
@@ -564,10 +576,13 @@ function redo() {
   restoreFrom(next);
 }
 
-textInput.addEventListener("change", () => {
-  patchSelected((element) => {
-    element.text = textInput.value;
-  });
+textInput.addEventListener("input", () => {
+  const element = current();
+  if (!element || isFinal || isLocked(element)) return;
+  element.text = textInput.value;
+  recordHistory();
+  renderCanvas();
+  jsonPreview.textContent = JSON.stringify(element, null, 2);
 });
 
 xInput.addEventListener("change", () => patchSelected((element) => { element.x = Number(xInput.value); }));
@@ -582,7 +597,7 @@ radiusInput.addEventListener("change", () => patchSelected((element) => { elemen
 
 lockInput.addEventListener("change", () => {
   const element = current();
-  if (!element) return;
+  if (!element || isFinal || isProtected(element)) return;
   element.locked = lockInput.checked;
   recordHistory();
   renderAll();
@@ -622,14 +637,7 @@ window.addEventListener("resize", () => {
 });
 
 exportBtn.addEventListener("click", () => {
-  const html = buildExportHtml();
-  const blob = new Blob([html], { type: "text/html" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "open-pencil-export.html";
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadProject(buildExportHtml(), "text/html", "julilaoshi-design-export.html");
 });
 
 hidePanelBtn.addEventListener("click", () => {
@@ -642,29 +650,11 @@ panelBubble.addEventListener("click", () => {
   requestAnimationFrame(renderAll);
 });
 
-finishBtn.addEventListener("click", () => {
-  confirmCheck.checked = false;
-  confirmFinishBtn.disabled = true;
-  confirmOverlay.hidden = false;
-});
-
-cancelFinishBtn.addEventListener("click", () => {
-  confirmOverlay.hidden = true;
-});
-
-confirmCheck.addEventListener("change", () => {
-  confirmFinishBtn.disabled = !confirmCheck.checked;
-});
-
-confirmFinishBtn.addEventListener("click", () => {
-  if (!confirmCheck.checked) return;
-  enterFinalMode();
-});
+finishBtn.addEventListener("click", enterFinalMode);
 
 function enterFinalMode() {
   isFinal = true;
   selectedId = null;
-  confirmOverlay.hidden = true;
   designApp.classList.remove("is-panel-hidden");
   designApp.classList.add("is-final");
   renderAll();
@@ -674,11 +664,13 @@ function buildExportHtml() {
   const wasFinal = isFinal;
   const previousSelected = selectedId;
   isFinal = true;
+  exporting = true;
   selectedId = null;
   renderCanvas();
   const clonedCanvas = canvasEl.cloneNode(true);
   clonedCanvas.querySelectorAll(".is-selected").forEach((node) => node.classList.remove("is-selected"));
   const clonedDesign = JSON.stringify(design, null, 2).replace(/</g, "\\u003c");
+  exporting = false;
   isFinal = wasFinal;
   selectedId = previousSelected;
   renderAll();
@@ -687,7 +679,7 @@ function buildExportHtml() {
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Open Pencil Export</title>
+<title>julilaoshi-design Export</title>
 <style>
 ${exportCss()}
 </style>
@@ -696,7 +688,7 @@ ${exportCss()}
 <main class="design-app is-final">
   <section class="stage-wrap">
     <div class="canvas-desk"><div class="canvas-frame">${clonedCanvas.outerHTML}</div></div>
-    <p class="final-hint">Need changes later? Ask Codex to reopen Open Pencil Web edit mode.</p>
+    <p class="final-hint">To edit again, open this file with Open project in the julilaoshi-design HTML editor.</p>
   </section>
 </main>
 <script type="application/json" id="design-data">${clonedDesign}</script>
@@ -708,4 +700,44 @@ function exportCss() {
   return `*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#eef3ef;color:#17211c;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.stage-wrap{min-height:100vh;display:grid;grid-template-rows:minmax(0,1fr) auto}.canvas-desk{display:grid;place-items:center;min-height:0;padding:24px;overflow:auto;background:linear-gradient(45deg,rgba(23,33,28,.04) 25%,transparent 25%),linear-gradient(-45deg,rgba(23,33,28,.04) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,rgba(23,33,28,.04) 75%),linear-gradient(-45deg,transparent 75%,rgba(23,33,28,.04) 75%),#dfe9e5;background-position:0 0,0 10px,10px -10px,-10px 0;background-size:20px 20px}.canvas-frame{padding:14px;border-radius:8px;background:rgba(255,255,255,.54);box-shadow:inset 0 0 0 1px rgba(23,33,28,.08)}.canvas{position:relative;overflow:hidden;border:1px solid rgba(23,33,28,.12);border-radius:8px;box-shadow:0 18px 50px rgba(23,33,28,.14)}.element{position:absolute;border:0;outline:0;user-select:none}.text-element{white-space:pre-wrap;overflow-wrap:anywhere}.pill-element{display:flex;align-items:center;justify-content:center;white-space:nowrap}.shape-element{display:block}.image-element{display:block;width:100%;height:100%;pointer-events:none}.mark-element svg{width:100%;height:100%;display:block}.final-hint{margin:0;padding:12px 18px;border-top:1px solid rgba(23,33,28,.12);background:rgba(255,253,247,.88);color:#607066;font-size:13px;font-weight:800;text-align:center}`;
 }
 
+document.querySelector("#exitPreviewBtn").addEventListener("click", () => {
+  isFinal = false;
+  designApp.classList.remove("is-final");
+  renderAll();
+});
+function downloadProject(data, type, name) {
+  document.querySelector("#sourceFallback").hidden = false;
+  document.querySelector("#sourceName").textContent = `Save as ${name}`;
+  document.querySelector("#projectSource").value = data;
+  document.querySelector("#projectMessage").textContent = "Download requested. If blocked, copy the file contents below and save with the shown extension.";
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const link = document.createElement("a");
+  link.href = url; link.download = name; document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+document.querySelector("#saveProjectBtn").addEventListener("click", () => {
+  downloadProject(JSON.stringify(design, null, 2), "application/json", "julilaoshi-design-project.json");
+
+});
+document.querySelector("#openProjectBtn").addEventListener("click", () => document.querySelector("#projectFile").click());
+document.querySelector("#projectFile").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 10 * 1024 * 1024) throw new Error("Project must be under 10 MB");
+    const text = await file.text();
+    let source = text;
+    if (!text.trimStart().startsWith("{")) {
+      // Extract data only. Do not parse the HTML into a live document or execute it.
+      const match = text.match(/<script\b[^>]*\bid=["']design-data["'][^>]*>([\s\S]*?)<\/script\s*>/i);
+      if (!match) throw new Error("No embedded design data found");
+      source = match[1];
+    }
+    const candidate = validateProject(JSON.parse(source));
+    design = candidate; selectedId = null; recordHistory(); renderAll();
+    document.querySelector("#projectMessage").textContent = "Project opened. Undo restores the previous design.";
+  } catch (error) {
+    document.querySelector("#projectMessage").textContent = `Could not open project: ${error.message}. Current design kept.`;
+  } finally { event.target.value = ""; }
+});
 boot();

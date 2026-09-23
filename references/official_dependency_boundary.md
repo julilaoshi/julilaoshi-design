@@ -1,38 +1,5 @@
-# Official Dependency Boundary
+# Third-party applications
 
-This repository is an unofficial workflow layer.
+julilaoshi-design is an independent workflow and HTML editor. Affinity and Pencil are separate third-party products; neither is bundled or required for HTML editing.
 
-That means:
-
-- official Pencil stays an official dependency
-- this repository stays a public wrapper around workflow, docs, and templates
-- users install official Pencil themselves
-- this repository should not redistribute the official product
-
-Safe public positioning:
-
-- "Unofficial public workflow kit"
-- "Pencil-compatible"
-- "Official Pencil install required"
-- "Not affiliated with or endorsed by Pencil"
-
-Unsafe positioning:
-
-- "Official Pencil package"
-- "Bundled Pencil MCP"
-- "Drop-in replacement for Pencil"
-- anything that suggests redistribution rights you do not have
-
-If you ever want to:
-
-- bundle official Pencil
-- redistribute its binaries
-- ship its extension package inside your own release
-- sell a combined package that includes the official product
-
-get written permission from the official vendor first.
-
-Also remember:
-
-- official terms can change
-- release-day checks should re-read the current public terms before publishing major versions
+Use an installed, licensed application and tools actually accessible to the user's agent. This repository does not provide application binaries, activation data, credentials, a bundled MCP server or vendor endorsement. Computer-use and structured-interface availability must be checked in the user's environment.

@@ -77,3 +77,5 @@ Some internal workflows, private assets, advanced experiments, and unpublished m
 The public version should stay readable, useful, and safe.
 
 If this project helps you, starring the repository is appreciated. Please do not use bots, fake engagement, or automated promotion.
+
+Do not contribute the maintainer’s personal aesthetics, philosophy, private methods, evaluation criteria or reference libraries. General tool fixes and original neutral examples are welcome.

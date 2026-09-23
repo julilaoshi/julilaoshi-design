@@ -1,22 +1,7 @@
-# Install From Official Source
+# Application access
 
-This repository assumes the user installs Pencil from the official source on their own machine.
+Loading the skill requires no application installation. HTML works in a browser.
 
-Recommended sequence:
+For an Affinity task, first check the user's installed application and available agent tools. If installation is needed, use the vendor's official website: https://www.affinity.studio/ . Do not silently replace an installed version or accept new terms on the user's behalf.
 
-1. Read the official install docs:
-   - https://docs.pencil.dev/getting-started/installation
-2. Read the official terms if you plan to publish around Pencil:
-   - https://www.pencil.dev/terms-of-use
-   - https://www.pencil.dev/eula
-3. Launch Pencil locally.
-4. Verify its MCP tools appear in your client.
-5. Only then continue with this public workflow kit.
-
-Do not:
-
-- mirror the official binary in this repo
-- check in activation state
-- ship tokens or machine-specific setup
-- imply that this repo grants rights beyond the official terms
-
+Pencil is optional: https://docs.pencil.dev/getting-started/installation . Its installation and MCP access are only relevant to a Pencil task.

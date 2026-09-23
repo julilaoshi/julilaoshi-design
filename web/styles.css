@@ -630,3 +630,5 @@ textarea {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+.project-actions{display:flex;gap:8px;margin-top:12px}.project-actions button,#exitPreviewBtn{padding:8px 12px;border:1px solid #b9c3bd;border-radius:6px;background:white;color:#172031;cursor:pointer}#projectMessage{font-size:12px;line-height:1.5;color:#b9c3bd}.command-row{flex-wrap:wrap}

@@ -3,29 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Open Pencil Web 2.0</title>
+    <title>julilaoshi-design HTML</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <main id="designApp" class="design-app">
-      <section class="stage-wrap" aria-label="Open Pencil Web canvas">
+      <section class="stage-wrap" aria-label="julilaoshi-design canvas">
         <div class="canvas-desk">
           <div class="canvas-frame">
             <div id="canvas" class="canvas" role="application" aria-label="Editable design canvas"></div>
           </div>
         </div>
-        <p id="finalHint" class="final-hint">Need changes later? Ask Codex to reopen Open Pencil Web edit mode.</p>
+        <p id="finalHint" class="final-hint">Preview only. Your changes have not been automatically saved. <button id="exitPreviewBtn" type="button">Return to editing</button></p>
       </section>
 
       <aside id="editorPanel" class="editor-panel" aria-label="Design tools">
         <div class="panel-top">
           <div>
-            <p class="kicker">Open Pencil Web</p>
-            <h1>2.0 Editor</h1>
+            <p class="kicker">julilaoshi-design</p>
+            <h1>HTML Editor</h1>
           </div>
           <div class="panel-actions">
             <button id="hidePanelBtn" class="soft-tool" type="button">Hide</button>
-            <button id="finishBtn" class="finish-btn" type="button">Done</button>
+            <button id="finishBtn" class="finish-btn" type="button">Preview</button>
           </div>
         </div>
 
@@ -40,8 +40,15 @@
             <span class="row-spacer"></span>
             <button id="duplicateBtn" class="icon-btn" type="button" title="Copy" aria-label="Copy">⧉</button>
             <button id="deleteBtn" class="text-command danger-icon" type="button" title="Delete" aria-label="Delete">Delete</button>
-            <button id="exportBtn" class="text-command" type="button" title="Export" aria-label="Export">Export</button>
+            <button id="exportBtn" class="text-command" type="button" title="Export" aria-label="Export">Export HTML</button>
           </div>
+          <div class="project-actions">
+            <button id="saveProjectBtn" type="button">Save JSON</button>
+            <button id="openProjectBtn" type="button">Open project</button>
+            <input id="projectFile" type="file" accept=".json,.html,.htm" hidden />
+          </div>
+          <p id="projectMessage" role="status">Edits stay in memory until you save or export.</p>
+          <details id="sourceFallback" hidden><summary>Download blocked? Copy the file contents</summary><label><span id="sourceName">Project source</span><textarea id="projectSource" readonly rows="6" aria-label="File contents"></textarea></label></details>
           <div class="tool-dock" aria-label="Tools">
             <button id="selectToolBtn" class="tool-icon is-active" type="button" title="Select" aria-label="Select">↖</button>
             <button data-create="text" class="tool-icon" type="button" title="Text" aria-label="Text">T</button>
@@ -143,8 +150,8 @@
         </section>
 
         <section class="tool-section finish-section">
-          <h2>Publish</h2>
-          <p>Finish removes the editor and leaves the final page only. Codex can reopen edit mode later.</p>
+          <h2>Preview and save</h2>
+          <p>Preview hides the editor temporarily. Save JSON for an editable project, or export HTML for viewing. Edits are not automatically saved.</p>
         </section>
 
         <details class="json-box">
@@ -155,24 +162,10 @@
 
       <button id="panelBubble" class="panel-bubble" type="button" aria-label="Open editor">Edit</button>
 
-      <div id="confirmOverlay" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
-        <div class="confirm-card">
-          <p class="kicker">Finish</p>
-          <h2 id="confirmTitle">Finish this page?</h2>
-          <p>The editor, bubble, and build controls will disappear. The page will switch to its final viewing state.</p>
-          <label class="confirm-check">
-            <input id="confirmCheck" type="checkbox" />
-            <span>I confirm this page is ready.</span>
-          </label>
-          <div class="confirm-actions">
-            <button id="cancelFinishBtn" type="button">Cancel</button>
-            <button id="confirmFinishBtn" class="finish-btn" type="button" disabled>Finish</button>
-          </div>
-        </div>
-      </div>
     </main>
 
     <script src="./default-design.js"></script>
+    <script src="./project-format.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>

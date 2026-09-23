@@ -1,0 +1,18 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const root=path.join(__dirname,'..');
+const context={module:{exports:{}}};
+vm.runInNewContext(fs.readFileSync(path.join(root,'web/project-format.js'),'utf8'),context);
+const {validateProject}=context.module.exports;
+const sample=()=>JSON.parse(fs.readFileSync(path.join(root,'examples/starter.json'),'utf8'));
+test('project round trip preserves Chinese and protected IDs',()=>{const d=sample();d.elements[1].text='中文\nline';assert.equal(JSON.stringify(validateProject(d)),JSON.stringify(d));});
+test('validation returns independent data',()=>{const d=sample();const v=validateProject(d);v.elements[0].text='changed';assert.notEqual(d.elements[0].text,'changed');});
+test('reject duplicate IDs',()=>{const d=sample();d.elements[1].id=d.elements[0].id;assert.throws(()=>validateProject(d),/duplicate/);});
+test('reject missing protected object',()=>{const d=sample();d.constraints.protectedElements.push('missing');assert.throws(()=>validateProject(d),/protected/);});
+test('reject nonfinite or oversized geometry',()=>{for(const value of [Infinity,NaN,50000]){const d=sample();d.canvas.width=value;assert.throws(()=>validateProject(d),/dimensions/);}});
+test('reject network images and CSS resource loading',()=>{const d=sample();d.elements[0].type='image';d.elements[0].src='https://example.com/pixel.png';assert.throws(()=>validateProject(d),/Embed/);const e=sample();e.elements[0].style.fill='url(https://example.com/pixel)';assert.throws(()=>validateProject(e),/CSS/);});
+test('reject prototype keys',()=>{const d=sample();d.tokens=JSON.parse('{"__proto__":{"polluted":true}}');assert.throws(()=>validateProject(d),/property/);});
+test('basic text is data, not executable markup',()=>{const d=sample();d.elements[1].text='<script>example</script>';assert.equal(validateProject(d).elements[1].text,d.elements[1].text);});

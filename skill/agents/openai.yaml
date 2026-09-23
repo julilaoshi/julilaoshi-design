@@ -1,0 +1,4 @@
+interface:
+  display_name: "julilaoshi-design"
+  short_description: "Editable design with Affinity and HTML; Pencil compatible"
+  default_prompt: "Use $julilaoshi-design to create or revise an editable design with Affinity or HTML, preserving my chosen format and checking the saved result."

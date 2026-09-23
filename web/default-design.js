@@ -1,244 +1,168 @@
 window.DEFAULT_OPEN_PENCIL_DESIGN = {
   "canvas": {
-    "width": 1280,
-    "height": 720,
-    "background": "#f7f4ec",
-    "intent": "open-pencil-web-starter"
+    "width": 1080,
+    "height": 1350,
+    "background": "#f4f5f7",
+    "intent": "neutral-event-example"
   },
   "tokens": {
-    "colors": {
-      "ink": "#17211c",
-      "leaf": "#2f6f4e",
-      "berry": "#a33b57",
-      "sky": "#72b7c9",
-      "paper": "#fffdf7",
-      "shadow": "rgba(23, 33, 28, 0.18)"
-    },
     "fonts": {
-      "display": "Georgia, 'Times New Roman', serif",
-      "body": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-    },
-    "radius": {
-      "card": 8,
-      "pill": 999
+      "body": "Arial, Helvetica, sans-serif",
+      "display": "Arial, Helvetica, sans-serif"
     },
     "spacing": {
       "step": 8
-    },
-    "shadows": {
-      "soft": "0 18px 50px rgba(23, 33, 28, 0.16)"
     }
   },
   "constraints": {
+    "protectedElements": [
+      "footer"
+    ],
     "safeAreas": [
-      { "x": 48, "y": 48, "width": 1184, "height": 624 }
-    ],
-    "alignmentAnchors": [
-      { "id": "left_main", "x": 86 },
-      { "id": "right_panel", "x": 800 },
-      { "id": "baseline", "y": 606 }
-    ],
-    "protectedElements": [],
-    "minFontSize": 12,
-    "maxTextLines": {
-      "headline": 2,
-      "intro": 5
-    }
+      {
+        "x": 80,
+        "y": 80,
+        "width": 920,
+        "height": 1190
+      }
+    ]
   },
   "elements": [
     {
-      "id": "hero_card",
-      "type": "shape",
-      "shape": "roundedRect",
-      "x": 56,
-      "y": 48,
-      "width": 1168,
-      "height": 624,
+      "id": "badge",
+      "type": "pill",
+      "x": 80,
+      "y": 80,
+      "width": 220,
+      "height": 52,
+      "text": "OPEN WORKSHOP",
       "style": {
-        "fill": "#fffdf7",
-        "radius": 8,
-        "shadow": "0 18px 50px rgba(23, 33, 28, 0.16)"
-      },
-      "locked": true,
-      "layer": 1
-    },
-    {
-      "id": "eyebrow",
-      "type": "text",
-      "text": "OPEN PENCIL WEB",
-      "x": 88,
-      "y": 96,
-      "width": 420,
-      "height": 28,
-      "style": {
-        "fontSize": 14,
-        "fontWeight": 800,
-        "letterSpacing": 0,
-        "color": "#2f6f4e",
-        "fontFamily": "Inter, ui-sans-serif, system-ui"
+        "fill": "#dce6ff",
+        "color": "#214db5",
+        "fontSize": 22,
+        "radius": 26
       },
       "locked": false,
-      "layer": 10
+      "layer": 1
     },
     {
       "id": "headline",
       "type": "text",
-      "text": "Untitled layout,\nready to edit.",
-      "x": 84,
-      "y": 138,
-      "width": 690,
-      "height": 172,
+      "x": 80,
+      "y": 195,
+      "width": 920,
+      "height": 210,
+      "text": "Make room\nfor your ideas.",
       "style": {
-        "fontSize": 58,
-        "fontWeight": 800,
-        "lineHeight": 1.08,
-        "color": "#17211c",
-        "fontFamily": "Georgia, 'Times New Roman', serif"
-      },
-      "locked": false,
-      "layer": 12
-    },
-    {
-      "id": "intro",
-      "type": "text",
-      "text": "Select any object, adjust it in the right panel, then export a clean HTML snapshot.",
-      "x": 90,
-      "y": 344,
-      "width": 610,
-      "height": 100,
-      "style": {
-        "fontSize": 20,
-        "fontWeight": 500,
-        "lineHeight": 1.58,
-        "color": "#33423a",
-        "fontFamily": "Inter, ui-sans-serif, system-ui"
-      },
-      "locked": false,
-      "layer": 11
-    },
-    {
-      "id": "tag_one",
-      "type": "pill",
-      "text": "Text",
-      "x": 90,
-      "y": 482,
-      "width": 154,
-      "height": 42,
-      "style": {
-        "fill": "#e7f1ee",
-        "color": "#1e5740",
-        "fontSize": 16,
-        "fontWeight": 800,
-        "radius": 999
-      },
-      "locked": false,
-      "layer": 14
-    },
-    {
-      "id": "tag_two",
-      "type": "pill",
-      "text": "Frame",
-      "x": 260,
-      "y": 482,
-      "width": 126,
-      "height": 42,
-      "style": {
-        "fill": "#f3e8ee",
-        "color": "#8a2945",
-        "fontSize": 16,
-        "fontWeight": 800,
-        "radius": 999
-      },
-      "locked": false,
-      "layer": 14
-    },
-    {
-      "id": "tag_three",
-      "type": "pill",
-      "text": "Export",
-      "x": 402,
-      "y": 482,
-      "width": 146,
-      "height": 42,
-      "style": {
-        "fill": "#e6f3f6",
-        "color": "#245f6f",
-        "fontSize": 16,
-        "fontWeight": 800,
-        "radius": 999
-      },
-      "locked": false,
-      "layer": 14
-    },
-    {
-      "id": "quote",
-      "type": "text",
-      "text": "Starter template: small, free, and easy to inspect.",
-      "x": 90,
-      "y": 572,
-      "width": 630,
-      "height": 38,
-      "style": {
-        "fontSize": 18,
+        "color": "#162031",
+        "fontSize": 88,
         "fontWeight": 700,
-        "lineHeight": 1.35,
-        "color": "#a33b57",
-        "fontFamily": "Inter, ui-sans-serif, system-ui"
+        "lineHeight": 1.08,
+        "fontFamily": "Arial, Helvetica, sans-serif"
       },
       "locked": false,
-      "layer": 11
+      "layer": 2
     },
     {
-      "id": "open_pencil_mark",
-      "type": "mark",
-      "x": 806,
-      "y": 118,
-      "width": 286,
-      "height": 286,
-      "rotation": 0,
-      "style": {
-        "fill": "#2f6f4e",
-        "accent": "#72b7c9",
-        "secondary": "#a33b57",
-        "paper": "#fffdf7"
-      },
-      "locked": false,
-      "layer": 20
-    },
-    {
-      "id": "stat_card",
-      "type": "shape",
-      "shape": "roundedRect",
-      "x": 780,
-      "y": 456,
-      "width": 340,
-      "height": 116,
-      "style": {
-        "fill": "#17211c",
-        "radius": 8,
-        "shadow": "0 18px 44px rgba(23, 33, 28, 0.22)"
-      },
-      "locked": true,
-      "layer": 8
-    },
-    {
-      "id": "stat_text",
+      "id": "subtitle",
       "type": "text",
-      "text": "Version 2.0\nStarter Editor",
-      "x": 806,
-      "y": 482,
-      "width": 286,
-      "height": 62,
+      "x": 84,
+      "y": 455,
+      "width": 880,
+      "height": 100,
+      "text": "A fictional event poster.\nReplace this copy with your own.",
       "style": {
-        "fontSize": 22,
-        "fontWeight": 800,
-        "lineHeight": 1.38,
-        "color": "#fffdf7",
-        "fontFamily": "Inter, ui-sans-serif, system-ui"
+        "color": "#596476",
+        "fontSize": 32,
+        "fontWeight": 400,
+        "lineHeight": 1.4,
+        "fontFamily": "Arial, Helvetica, sans-serif"
       },
       "locked": false,
-      "layer": 21
+      "layer": 3
+    },
+    {
+      "id": "blue-circle",
+      "type": "shape",
+      "x": 700,
+      "y": 680,
+      "width": 280,
+      "height": 280,
+      "text": "",
+      "style": {
+        "fill": "#3366ff",
+        "radius": 140
+      },
+      "locked": false,
+      "layer": 4
+    },
+    {
+      "id": "outline-panel",
+      "type": "shape",
+      "x": 80,
+      "y": 650,
+      "width": 560,
+      "height": 390,
+      "text": "",
+      "style": {
+        "fill": "#ffffff",
+        "radius": 20
+      },
+      "locked": false,
+      "layer": 5
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 115,
+      "y": 700,
+      "width": 500,
+      "height": 60,
+      "text": "SATURDAY · 14:00",
+      "style": {
+        "color": "#162031",
+        "fontSize": 34,
+        "fontWeight": 700,
+        "fontFamily": "Arial, Helvetica, sans-serif"
+      },
+      "locked": false,
+      "layer": 6
+    },
+    {
+      "id": "details",
+      "type": "text",
+      "x": 115,
+      "y": 805,
+      "width": 450,
+      "height": 150,
+      "text": "Bring a notebook.\nTry a small idea.\nShare what you make.",
+      "style": {
+        "color": "#596476",
+        "fontSize": 30,
+        "fontWeight": 400,
+        "lineHeight": 1.5,
+        "fontFamily": "Arial, Helvetica, sans-serif"
+      },
+      "locked": false,
+      "layer": 7
+    },
+    {
+      "id": "footer",
+      "type": "text",
+      "x": 80,
+      "y": 1190,
+      "width": 920,
+      "height": 65,
+      "text": "DEMO CONTENT / 示例文案 · No real event is advertised.",
+      "style": {
+        "color": "#596476",
+        "fontSize": 22,
+        "fontWeight": 400,
+        "lineHeight": 1.4,
+        "fontFamily": "Arial, Helvetica, sans-serif"
+      },
+      "locked": false,
+      "layer": 8
     }
-  ],
-  "exports": ["html"]
+  ]
 };
